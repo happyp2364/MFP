@@ -30,6 +30,7 @@ import {
   AdminPermissionMatrix,
   AuditLogItem,
 } from '../../types';
+import { safeReplace } from '../../utils/stringUtils';
 import {
   BUILTIN_ROLES,
   ADMIN_MODULE_LIST,
@@ -335,11 +336,11 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
     const headers = ['Timestamp', 'Action', 'Category', 'User Email', 'Status', 'Details', 'IP Address'];
     const rows = auditLogs.map((log) => [
       log.timestamp || '',
-      `"${(log.action || '').replace(/"/g, '""')}"`,
+      `"${safeReplace(log.action, /"/g, '""')}"`,
       log.category || '',
       log.userEmail || '',
       log.status || '',
-      `"${(log.details || '').replace(/"/g, '""')}"`,
+      `"${safeReplace(log.details, /"/g, '""')}"`,
       log.ipAddress || '',
     ]);
 

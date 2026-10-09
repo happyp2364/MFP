@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeReplace } from '../../../utils/stringUtils';
 import { X, Sparkles, Wand2, Loader2, Check, RefreshCw, Layers } from 'lucide-react';
 import { HomepageConfig } from '../../../types';
 import { generateAIHomepageLayout } from '../../../lib/homepageService';
@@ -180,7 +181,7 @@ export const AILayoutGeneratorModal: React.FC<AILayoutGeneratorModalProps> = ({
                       <span className="font-bold text-neutral-800">{sec.title}</span>
                     </div>
                     <span className="text-[10px] font-semibold uppercase text-neutral-500 bg-neutral-100 px-2 py-0.5 rounded">
-                      {sec.type.replace(/_/g, ' ')}
+                      {safeReplace(sec.type, /_/g, ' ')}
                     </span>
                   </div>
                 ))}

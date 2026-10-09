@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { PromoCoupon, CouponType, Product } from '../../types';
+import { safeReplace } from '../../utils/stringUtils';
 import { ScratchAndWinSettingsView } from './ScratchAndWinSettingsView';
 import { OrderCelebrationSettingsView } from './OrderCelebrationSettingsView';
 
@@ -455,7 +456,7 @@ export const CouponManagementView: React.FC = () => {
                         {c.type === 'BUY_X_GET_Y' && <Gift className="w-3.5 h-3.5 text-rose-500" />}
                         {c.type === 'FREE_SHIPPING' && <Truck className="w-3.5 h-3.5 text-indigo-500" />}
                         {c.type === 'FREE_GIFT' && <Gift className="w-3.5 h-3.5 text-rose-400" />}
-                        <span>{c.type.replace(/_/g, ' ')}</span>
+                        <span>{safeReplace(c.type, /_/g, ' ')}</span>
                       </div>
                     </td>
 

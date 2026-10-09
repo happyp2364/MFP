@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeReplace } from '../../utils/stringUtils';
 import {
   Package,
   Search,
@@ -51,7 +52,7 @@ export const OrderManagementView: React.FC = () => {
 
   const handleCopyPaymentLink = (order: CustomerOrder, e: React.MouseEvent) => {
     e.stopPropagation();
-    const cleanId = (order.id || '').replace(/^#/, '');
+    const cleanId = safeReplace(order.id, /^#/, '');
     let url = order.paymentLink ? sanitizePublicCustomerUrl(order.paymentLink) : getPublicOrderPaymentUrl(cleanId);
     navigator.clipboard.writeText(url);
     setCopiedOrderId(order.id);
@@ -402,7 +403,7 @@ export const OrderManagementView: React.FC = () => {
                             )}
                           </button>
                           <a
-                            href={`/pay/${encodeURIComponent((order.id || '').replace(/^#/, ''))}`}
+                            href={`/pay/${encodeURIComponent(safeReplace(order.id, /^#/, ''))}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}

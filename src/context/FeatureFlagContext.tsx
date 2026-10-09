@@ -25,7 +25,7 @@ interface FeatureFlagContextType {
 }
 
 const DEFAULT_SPIN_WHEEL_CONFIG: SpinWheelConfig = {
-  enabled: true,
+  enabled: false,
   sectionsCount: 5,
   soundEnabled: true,
   celebrationEnabled: true,
@@ -42,7 +42,7 @@ const DEFAULT_SPIN_WHEEL_CONFIG: SpinWheelConfig = {
 };
 
 const DEFAULT_SCRATCH_WIN_CONFIG: ScratchWinConfig = {
-  enabled: true,
+  enabled: false,
   permanentlyDisabled: false,
   showOnHomepage: true,
   showOnProductPage: true,

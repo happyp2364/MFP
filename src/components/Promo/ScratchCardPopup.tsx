@@ -19,6 +19,13 @@ export const ScratchCardPopup: React.FC<{ currentPath: string; cartSubtotal: num
   const lastPosRef = useRef<{ x: number; y: number } | null>(null);
   const pointsScratchedRef = useRef<Set<string>>(new Set());
 
+  // Auto-dismiss if config disabled
+  useEffect(() => {
+    if (!scratchWinConfig?.enabled) {
+      setIsVisible(false);
+    }
+  }, [scratchWinConfig?.enabled]);
+
   // 1. Core Rule & Eligibility Checker Pipeline
   useEffect(() => {
     if (!scratchWinConfig || !scratchWinConfig.enabled) return;
@@ -309,7 +316,7 @@ export const ScratchCardPopup: React.FC<{ currentPath: string; cartSubtotal: num
     setIsVisible(false);
   };
 
-  if (!isVisible) return null;
+  if (!isVisible || !scratchWinConfig?.enabled) return null;
 
   return (
     <div

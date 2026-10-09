@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { safeReplace } from '../../utils/stringUtils';
 import { AboutUsConfig, OwnerMember, TimelineEvent, StoreAchievement, LiveCounterItem, StoreGalleryItem } from '../../types';
 import { DEFAULT_ABOUT_US_CONFIG } from '../../data/defaultAboutUs';
 import { optimizeImageFile } from '../../utils/imageOptimizer';
@@ -851,7 +852,7 @@ export const AboutUsSettingsView: React.FC = () => {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute top-2 left-2 bg-neutral-900/80 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/30 backdrop-blur-sm uppercase">
-                    {photo.category.replace('_', ' ')}
+                    {safeReplace(photo.category, '_', ' ')}
                   </span>
                 </div>
                 <div className="p-3">

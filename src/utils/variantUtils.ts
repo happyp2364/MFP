@@ -1,4 +1,5 @@
 import { CartItem, Product, ProductVariant } from '../types';
+import { safeString, safeUpperCase, safeReplace } from './stringUtils';
 
 /**
  * Resolves the unit price for a CartItem, checking for independent variant pricing.
@@ -239,18 +240,24 @@ export function resolveColorImageIndex(product: Product, color?: string, current
  * Auto-generates a SKU following the convention (e.g., brand-color-size or CPM-BLK-08)
  */
 export function generateAutoSKU(productName: string, color: string, size: string): string {
-  const cleanName = productName.substring(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const cleanColor = color.substring(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const cleanSize = size.padStart(2, '0').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return `${cleanName}-${cleanColor}-${cleanSize}`;
+  const nameStr = safeString(productName, 'PRD');
+  const colorStr = safeString(color, 'COL');
+  const sizeStr = safeString(size, '00');
+  const cleanName = safeReplace(safeUpperCase(nameStr.substring(0, 3)), /[^A-Z0-9]/g, '');
+  const cleanColor = safeReplace(safeUpperCase(colorStr.substring(0, 3)), /[^A-Z0-9]/g, '');
+  const cleanSize = safeReplace(safeUpperCase(sizeStr.padStart(2, '0')), /[^A-Z0-9]/g, '');
+  return `${cleanName || 'PRD'}-${cleanColor || 'COL'}-${cleanSize || '00'}`;
 }
 
 /**
  * Auto-generates a mock or placeholder barcode for a variant
  */
 export function generateAutoBarcode(productId: string, color: string, size: string): string {
-  const cleanId = productId.substring(0, 4).toUpperCase();
-  const cleanColor = color.substring(0, 2).toUpperCase();
-  const cleanSize = size.replace(/[^0-9]/g, '');
+  const idStr = safeString(productId, 'PROD');
+  const colorStr = safeString(color, 'CO');
+  const sizeStr = safeString(size, '0');
+  const cleanId = safeUpperCase(idStr.substring(0, 4));
+  const cleanColor = safeUpperCase(colorStr.substring(0, 2));
+  const cleanSize = safeReplace(sizeStr, /[^0-9]/g, '') || '0';
   return `890${cleanId}${cleanColor}${cleanSize}`.padEnd(13, '0').substring(0, 13);
 }

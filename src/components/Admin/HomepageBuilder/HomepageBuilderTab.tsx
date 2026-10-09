@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeReplace } from '../../../utils/stringUtils';
 import {
   Sparkles,
   Plus,
@@ -448,7 +449,7 @@ export const HomepageBuilderTab: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-bold text-neutral-900 truncate">{sec.title || sec.type}</h4>
                       <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
-                        {sec.type.replace(/_/g, ' ')}
+                        {safeReplace(sec.type, /_/g, ' ')}
                       </span>
                     </div>
                     <p className="text-xs text-neutral-500 truncate mt-0.5">{sec.subtitle || 'Custom homepage section'}</p>

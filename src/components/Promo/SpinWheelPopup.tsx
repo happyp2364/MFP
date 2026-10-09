@@ -20,6 +20,12 @@ export const SpinWheelPopup: React.FC<SpinWheelPopupProps> = ({ currentPath }) =
   const spinTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    if (!spinWheelConfig?.enabled) {
+      setIsVisible(false);
+    }
+  }, [spinWheelConfig?.enabled]);
+
+  useEffect(() => {
     return () => {
       if (spinTimerRef.current) {
         clearTimeout(spinTimerRef.current);
@@ -94,7 +100,7 @@ export const SpinWheelPopup: React.FC<SpinWheelPopupProps> = ({ currentPath }) =
     setIsVisible(false);
   };
 
-  if (!isVisible) return null;
+  if (!isVisible || !spinWheelConfig?.enabled) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">

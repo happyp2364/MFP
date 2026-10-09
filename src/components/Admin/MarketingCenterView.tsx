@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeReplace } from '../../utils/stringUtils';
 import {
   Megaphone,
   Mail,
@@ -185,7 +186,7 @@ export const MarketingCenterView: React.FC = () => {
         
         <div style="margin-top: 24px; text-align: center;">
           <span style="background: #fef3c7; color: #92400e; font-size: 11px; font-weight: bold; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase;">
-            ${campaignCategory.replace('_', ' ')}
+            ${safeReplace(campaignCategory, '_', ' ')}
           </span>
           <h2 style="color: #18181b; font-size: 20px; margin-top: 12px;">${p.name}</h2>
           <img src="${p.images?.[0] || ''}" alt="${p.name}" style="width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin: 16px 0;" />
@@ -281,7 +282,7 @@ export const MarketingCenterView: React.FC = () => {
     const headers = ['ID', 'Name', 'Email', 'Phone Number', 'Email OptIn', 'Push OptIn', 'WhatsApp OptIn', 'Subscribed At'];
     const rows = subscribers.map((s) => [
       s.id,
-      `"${s.name.replace(/"/g, '""')}"`,
+      `"${safeReplace(s.name, /"/g, '""')}"`,
       s.email,
       s.phoneNumber || '',
       s.preferences.email ? 'YES' : 'NO',
@@ -512,7 +513,7 @@ export const MarketingCenterView: React.FC = () => {
                       </span>
 
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-700">
-                        {campaign.category.replace('_', ' ')}
+                        {safeReplace(campaign.category, '_', ' ')}
                       </span>
 
                       <span

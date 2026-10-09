@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { safeLowerCase, safeReplace } from '../../utils/stringUtils';
 import {
   MapPin,
   Plus,
@@ -244,7 +245,7 @@ export const StoreManagementAdmin: React.FC = () => {
     const payload: PhysicalStore = {
       id: editingStore ? editingStore.id : `store-${Date.now()}`,
       name: formData.name || 'Marudhar Fashion Point Store',
-      slug: (formData.name || 'store').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      slug: safeReplace(safeLowerCase(formData.name || 'store'), /[^a-z0-9]+/g, '-'),
       rating: Number(formData.rating) || 4.9,
       reviewsCount: Number(formData.reviewsCount) || 100,
       address: formData.address || '',

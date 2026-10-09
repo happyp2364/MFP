@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeReplace } from '../../../utils/stringUtils';
 import {
   X,
   Sparkles,
@@ -146,7 +147,7 @@ export const SectionEditorModal: React.FC<SectionEditorModalProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-bold">Edit Section: {edited.title || edited.type}</h3>
-              <p className="text-xs text-neutral-400 capitalize">Type: {edited.type.replace(/_/g, ' ')}</p>
+              <p className="text-xs text-neutral-400 capitalize">Type: {safeReplace(edited.type, /_/g, ' ')}</p>
             </div>
           </div>
           <button

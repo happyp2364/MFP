@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { safeReplace, safeTrim } from '../../utils/stringUtils';
 import { 
   Rocket, Calendar, Megaphone, Share2, PenTool, BarChart3, Users, Zap, Save, CheckCircle, RefreshCw, Smartphone,
   Plus, Copy, Pause, Play, Trash2, X, Clock, Mail, Bell, MessageSquare, AlertCircle, Check, Sparkles, ExternalLink
@@ -531,7 +532,7 @@ export const AIMarketingGrowthView: React.FC = () => {
               {Object.entries(localConfig.customerEngagement).map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between p-4 rounded-xl border border-neutral-200 bg-neutral-50">
                   <div>
-                    <h4 className="font-bold text-neutral-900 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</h4>
+                    <h4 className="font-bold text-neutral-900 capitalize">{safeTrim(safeReplace(key, /([A-Z])/g, ' $1'))}</h4>
                     <p className="text-xs text-neutral-500">Automated customer notifications</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -576,7 +577,7 @@ export const AIMarketingGrowthView: React.FC = () => {
               {Object.entries(localConfig.recommendationEngine).filter(([k]) => k !== 'enabled').map(([key, value]) => (
                 <div key={key} className={`flex items-center justify-between p-4 rounded-xl border ${localConfig.recommendationEngine.enabled ? 'border-neutral-200 bg-neutral-50' : 'border-neutral-100 bg-neutral-50 opacity-50'}`}>
                   <div>
-                    <h4 className="font-bold text-neutral-900 capitalize">{key.replace('suggestBy', '').replace(/([A-Z])/g, ' $1').trim()}</h4>
+                    <h4 className="font-bold text-neutral-900 capitalize">{safeTrim(safeReplace(safeReplace(key, 'suggestBy', ''), /([A-Z])/g, ' $1'))}</h4>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input 

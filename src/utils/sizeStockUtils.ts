@@ -1,4 +1,5 @@
 import { Product, SizeStock } from '../types';
+import { safeReplace, safeString } from './stringUtils';
 
 export const SIZE_PRESETS = {
   UK_FOOTWEAR: ['UK 5', 'UK 5.5', 'UK 6', 'UK 6.5', 'UK 7', 'UK 7.5', 'UK 8', 'UK 8.5', 'UK 9', 'UK 9.5', 'UK 10', 'UK 11'],
@@ -12,13 +13,16 @@ export const SIZE_PRESETS = {
 };
 
 function sortSizeStocks(stocks: SizeStock[]): SizeStock[] {
+  if (!stocks || !Array.isArray(stocks)) return [];
   return stocks.sort((a, b) => {
-    const numA = parseFloat(a.size.replace(/[^0-9.]/g, ''));
-    const numB = parseFloat(b.size.replace(/[^0-9.]/g, ''));
+    const sizeA = safeReplace(a?.size, /[^0-9.]/g, '');
+    const sizeB = safeReplace(b?.size, /[^0-9.]/g, '');
+    const numA = parseFloat(sizeA);
+    const numB = parseFloat(sizeB);
     if (!isNaN(numA) && !isNaN(numB)) {
       return numA - numB;
     }
-    return a.size.localeCompare(b.size, undefined, { numeric: true, sensitivity: 'base' });
+    return safeString(a?.size).localeCompare(safeString(b?.size), undefined, { numeric: true, sensitivity: 'base' });
   });
 }
 

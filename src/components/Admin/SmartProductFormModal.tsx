@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { safeString, safeTrim, safeUpperCase, safeLowerCase, safeReplace } from '../../utils/stringUtils';
 import {
   X,
   Sparkles,
@@ -149,16 +150,22 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
 
   // Helper functions for auto-SKU and auto-barcode
   const generateAutoSKU = (productName: string, color: string, size: string): string => {
-    const cleanName = productName.substring(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const cleanColor = color.substring(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const cleanSize = size.padStart(2, '0').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    return `${cleanName}-${cleanColor}-${cleanSize}`;
+    const nameStr = safeString(productName, 'PRD');
+    const colorStr = safeString(color, 'COL');
+    const sizeStr = safeString(size, '00');
+    const cleanName = safeReplace(safeUpperCase(nameStr.substring(0, 3)), /[^A-Z0-9]/g, '');
+    const cleanColor = safeReplace(safeUpperCase(colorStr.substring(0, 3)), /[^A-Z0-9]/g, '');
+    const cleanSize = safeReplace(safeUpperCase(sizeStr.padStart(2, '0')), /[^A-Z0-9]/g, '');
+    return `${cleanName || 'PRD'}-${cleanColor || 'COL'}-${cleanSize || '00'}`;
   };
 
   const generateAutoBarcode = (productId: string, color: string, size: string): string => {
-    const cleanId = productId.substring(0, 4).toUpperCase();
-    const cleanColor = color.substring(0, 2).toUpperCase();
-    const cleanSize = size.replace(/[^0-9]/g, '');
+    const idStr = safeString(productId, 'PROD');
+    const colorStr = safeString(color, 'CO');
+    const sizeStr = safeString(size, '0');
+    const cleanId = safeUpperCase(idStr.substring(0, 4));
+    const cleanColor = safeUpperCase(colorStr.substring(0, 2));
+    const cleanSize = safeReplace(sizeStr, /[^0-9]/g, '') || '0';
     return `890${cleanId}${cleanColor}${cleanSize}`.padEnd(13, '0').substring(0, 13);
   };
 
@@ -183,7 +190,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
             size: sz
           });
         } else {
-          const varId = `${productState.id || 'prod'}_${col.name.replace(/\s+/g, '')}_${sz}`;
+          const varId = `${productState.id || 'prod'}_${safeReplace(col.name, /\s+/g, '')}_${sz}`;
           const autoSku = generateAutoSKU(productState.name || 'MFP', col.name, sz);
           const autoBarcode = generateAutoBarcode(productState.id || '101', col.name, sz);
           
@@ -273,7 +280,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
           // Upload variant image directly to cloud storage, never store base64 in Firestore
           const storageUrl = await uploadImageToStorage(file, {
             folder: 'products/variants',
-            filename: `${selectedColorForGallery.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}_${i}`,
+            filename: `${safeReplace(selectedColorForGallery, /[^a-zA-Z0-9]/g, '_')}_${Date.now()}_${i}`,
           });
           if (storageUrl) {
             storageUrls.push(storageUrl);
@@ -709,23 +716,25 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
     isSavingRef.current = true;
     setIsSaving(true);
     setSubmitError(null);
-    const cleanName = productState.name.trim();
-    const catCode = productState.category.charAt(0).toUpperCase();
+    const cleanName = safeTrim(productState.name);
+    const catCode = safeUpperCase(safeString(productState.category).charAt(0)) || 'M';
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const subCode = (productState.subcategory || 'GEN')
-      .substring(0, 3)
-      .toUpperCase()
-      .replace(/[^A-Z]/g, 'X');
+    const subCode = safeReplace(
+      safeUpperCase(safeString(productState.subcategory || 'GEN').substring(0, 3)),
+      /[^A-Z]/g,
+      'X'
+    );
 
     // Auto-generate technical fields in background
     const autoSku = productState.sku && productState.sku.trim().length > 0
       ? productState.sku
       : `MFP-${catCode}${randomSuffix}-${subCode}`;
 
-    const slugBase = cleanName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
+    const slugBase = safeReplace(
+      safeReplace(safeLowerCase(cleanName), /[^a-z0-9]+/g, '-'),
+      /(^-|-$)/g,
+      ''
+    );
 
     const autoSlug = productState.slug && productState.slug.trim().length > 0
       ? productState.slug

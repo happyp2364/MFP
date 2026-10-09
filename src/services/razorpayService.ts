@@ -223,6 +223,18 @@ export async function openRazorpayCheckoutModal({
     theme: {
       color: themeColor,
     },
+    retry: {
+      enabled: true,
+      max_count: 4,
+    },
+    config: {
+      display: {
+        hide: [],
+        preference: {
+          show_default_blocks: true,
+        },
+      },
+    },
     modal: {
       ondismiss: () => {
         if (onDismiss) {
@@ -231,21 +243,28 @@ export async function openRazorpayCheckoutModal({
       },
       escape: true,
       backdropclose: false,
+      confirm_close: true,
     },
     handler: (response: any) => {
       if (response && response.razorpay_payment_id && response.razorpay_order_id && response.razorpay_signature) {
         onSuccess(response);
       } else {
-        onFailure(new Error('Incomplete payment response received from Razorpay.'));
+        onFailure(new Error('Incomplete payment response received from Razorpay. Please try again or use direct UPI QR.'));
       }
     },
   };
 
-  const razorpay = new (window as any).Razorpay(options);
-  razorpay.on('payment.failed', (response: any) => {
-    const errorDesc = response?.error?.description || response?.error?.reason || 'Payment was declined or cancelled.';
-    onFailure(new Error(errorDesc));
-  });
+  try {
+    const razorpay = new (window as any).Razorpay(options);
+    razorpay.on('payment.failed', (response: any) => {
+      const errorDesc = response?.error?.description || response?.error?.reason || response?.error?.field || 'Payment was declined or unsuccessful due to a temporary network issue. Please retry.';
+      console.warn('[Razorpay payment.failed event]:', response);
+      onFailure(new Error(errorDesc));
+    });
 
-  razorpay.open();
+    razorpay.open();
+  } catch (rzpErr: any) {
+    console.error('[Razorpay initialization error on mobile/webview]:', rzpErr);
+    onFailure(new Error(rzpErr?.message || 'Could not launch Razorpay checkout on this device browser. Please open in Safari or Chrome, or use direct UPI QR payment.'));
+  }
 }

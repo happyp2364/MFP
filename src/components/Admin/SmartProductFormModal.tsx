@@ -566,7 +566,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
         size: sz,
         isAvailable: true,
         inStock: true,
-        stockQuantity: 10,
+        stockQuantity: 1,
       }));
 
   // Toggle Size Availability
@@ -607,7 +607,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
         size: sz,
         isAvailable: true,
         inStock: existing ? existing.inStock : true,
-        stockQuantity: existing && existing.stockQuantity > 0 ? existing.stockQuantity : 10,
+        stockQuantity: existing && existing.stockQuantity > 0 ? existing.stockQuantity : 1,
       };
     });
     setProductState({
@@ -622,7 +622,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
     setProductState({ ...productState, sizeStocks: updated, sizes: [] });
   };
 
-  const handleBulkSetAllInStock = (qty = 10) => {
+  const handleBulkSetAllInStock = (qty = 1) => {
     const updated = currentSizeStocks.map((s) => ({
       ...s,
       isAvailable: true,
@@ -1371,10 +1371,10 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleBulkSetAllInStock(10)}
+                    onClick={() => handleBulkSetAllInStock(1)}
                     className="px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg font-extrabold text-[10px] transition-colors"
                   >
-                    Preset 10 Pcs All
+                    Preset 1 Pc All
                   </button>
                   <button
                     type="button"
@@ -1406,7 +1406,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
                       } else {
                         const defSizes = getStandardSizesForCategory(prev.category, prev.subcategory);
                         newSizes = defSizes;
-                        newStock = defSizes.map(sz => ({ size: sz, isAvailable: true, inStock: true, stockQuantity: 10, system: 'UK' }));
+                        newStock = defSizes.map(sz => ({ size: sz, isAvailable: true, inStock: true, stockQuantity: 1, system: 'UK' }));
                       }
                       return { ...prev, sizeMode: mode, sizes: newSizes, sizeStocks: newStock };
                     });
@@ -1453,7 +1453,7 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
                     size: szStr,
                     isAvailable: true,
                     inStock: true,
-                    stockQuantity: 10,
+                    stockQuantity: 1,
                   };
 
                   return (
@@ -1869,6 +1869,21 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
                                   <img src={img} alt="Thumbnail" className="absolute inset-0 w-full h-full object-cover z-0" referrerPolicy="no-referrer" />
                                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
 
+                                  {/* Top-Right Delete Button */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const filtered = activeImages.filter((_, i) => i !== index);
+                                      updateColorGalleryImages(selectedColorForGallery, filtered);
+                                      showToast?.('Image removed from color gallery.', 'info');
+                                    }}
+                                    className="absolute top-1.5 right-1.5 z-30 w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                                    title="Delete image"
+                                    aria-label="Delete image"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+
                                   {/* Pill Badge Tag Label */}
                                   {activeLabel ? (
                                     <span className="z-20 bg-emerald-600 text-white font-extrabold text-[9px] uppercase px-1.5 py-0.5 rounded-full shadow-md w-fit">
@@ -1937,19 +1952,6 @@ export const SmartProductFormModal: React.FC<SmartProductFormModalProps> = ({
                                         <option value="SOLE VIEW">SOLE</option>
                                         <option value="IN BOX">IN BOX</option>
                                       </select>
-
-                                      {/* Delete */}
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const filtered = activeImages.filter((_, i) => i !== index);
-                                          updateColorGalleryImages(selectedColorForGallery, filtered);
-                                          showToast?.('Image removed from color gallery.', 'info');
-                                        }}
-                                        className="p-1 bg-red-600 hover:bg-red-700 text-white rounded-md shadow-xs transition-colors"
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
                                     </div>
                                   </div>
                                 </div>

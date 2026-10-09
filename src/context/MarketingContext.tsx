@@ -98,6 +98,102 @@ const MarketingContext = createContext<MarketingContextType | undefined>(undefin
 
 const DELETED_CAMPAIGNS_KEY = 'mfp_deleted_campaign_ids_v1';
 
+const COUPONS_STORAGE_KEY = 'mfp_promotional_coupons_v1';
+
+export const DEFAULT_PROMO_COUPONS: PromoCoupon[] = [
+  {
+    id: 'c_welcome10',
+    code: 'WELCOME10',
+    name: 'Welcome 10% Off',
+    description: 'Get 10% off on your first order with Marudhar Fashion Point',
+    type: 'PERCENTAGE',
+    discountValue: 10,
+    maxDiscount: 500,
+    minOrderAmount: 499,
+    usageLimit: 1000,
+    perCustomerLimit: 1,
+    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+    priority: 1,
+    status: 'active',
+    restrictType: 'ALL',
+    restrictSizes: [],
+    restrictColors: [],
+    restrictStock: 'ALL',
+    stackable: false,
+    autoApply: false,
+    visible: true,
+    visibility: 'public',
+    featured: true,
+    usageCount: 14,
+    successCount: 14,
+    failedCount: 2,
+    revenueGenerated: 12400,
+    discountGiven: 1240,
+    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'c_marudhar20',
+    code: 'MARUDHAR20',
+    name: 'Festival Special ₹200 Off',
+    description: 'Flat ₹200 discount on orders above ₹1,499',
+    type: 'FLAT',
+    discountValue: 200,
+    minOrderAmount: 1499,
+    usageLimit: 500,
+    perCustomerLimit: 1,
+    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+    priority: 2,
+    status: 'active',
+    restrictType: 'ALL',
+    restrictSizes: [],
+    restrictColors: [],
+    restrictStock: 'ALL',
+    stackable: false,
+    autoApply: false,
+    visible: true,
+    visibility: 'public',
+    featured: true,
+    usageCount: 29,
+    successCount: 29,
+    failedCount: 5,
+    revenueGenerated: 43500,
+    discountGiven: 5800,
+    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'c_freeship',
+    code: 'FREESHIP',
+    name: 'Free Delivery Across India',
+    description: 'Enjoy zero shipping fees on all orders',
+    type: 'FREE_SHIPPING',
+    discountValue: 0,
+    minOrderAmount: 299,
+    usageLimit: 2000,
+    perCustomerLimit: 5,
+    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+    priority: 3,
+    status: 'active',
+    restrictType: 'ALL',
+    restrictSizes: [],
+    restrictColors: [],
+    restrictStock: 'ALL',
+    stackable: true,
+    autoApply: true,
+    visible: true,
+    visibility: 'public',
+    featured: false,
+    usageCount: 142,
+    successCount: 142,
+    failedCount: 12,
+    revenueGenerated: 71000,
+    discountGiven: 7100,
+    createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+];
+
 const getDeletedCampaignIds = (): Set<string> => {
   try {
     const raw = localStorage.getItem(DELETED_CAMPAIGNS_KEY);
@@ -117,9 +213,26 @@ const markCampaignDeleted = (id: string) => {
 };
 
 export const MarketingProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [coupons, setCoupons] = useState<PromoCoupon[]>([]);
+  const [coupons, setCoupons] = useState<PromoCoupon[]>(() => {
+    try {
+      const saved = localStorage.getItem(COUPONS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return DEFAULT_PROMO_COUPONS;
+  });
   const [campaigns, setCampaigns] = useState<MarketingCampaign[]>(DEFAULT_MARKETING_CAMPAIGNS);
   const [subscribers, setSubscribers] = useState<MarketingSubscriber[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(coupons));
+    } catch (e) {}
+  }, [coupons]);
 
   useEffect(() => {
     const unsubCoupons = onSnapshot(query(collection(db, 'coupons'), limit(100)), (snapshot) => {
@@ -127,8 +240,22 @@ export const MarketingProvider: React.FC<{ children: ReactNode }> = ({ children 
       snapshot.forEach((docSnap) => {
         loaded.push({ id: docSnap.id, ...docSnap.data() } as PromoCoupon);
       });
-      setCoupons(loaded);
-    }, () => {});
+      if (loaded.length > 0) {
+        setCoupons((prev) => {
+          const loadedIds = new Set(loaded.map((c) => c.id));
+          const loadedCodes = new Set(loaded.map((c) => c.code.toUpperCase()));
+          const merged = [...loaded];
+          for (const item of prev) {
+            if (!loadedIds.has(item.id) && !loadedCodes.has(item.code.toUpperCase())) {
+              merged.push(item);
+            }
+          }
+          return merged;
+        });
+      }
+    }, (error) => {
+      console.warn('Firestore coupons sync notice (using local/fallback state):', error);
+    });
 
     const unsubSubscribers = onSnapshot(query(collection(db, 'marketingSubscribers'), limit(200)), (snapshot) => {
       const loaded: MarketingSubscriber[] = [];

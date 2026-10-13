@@ -62,7 +62,7 @@ interface NavbarProps {
   onNavigateToSection: (sectionId: string) => void;
   onSelectSubcategory?: (sub: string, cat: GenderCategory) => void;
   mobileMenuOpen?: boolean;
-  onToggleMobileMenu?: () => void;
+  onToggleMobileMenu?: (open?: boolean) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const mobileMenuOpen = propsMobileMenuOpen !== undefined ? propsMobileMenuOpen : internalMobileMenuOpen;
   const setMobileMenuOpen = (val: boolean) => {
     if (onToggleMobileMenu) {
-      onToggleMobileMenu();
+      onToggleMobileMenu(val);
     } else {
       setInternalMobileMenuOpen(val);
     }
@@ -179,7 +179,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Mobile Hamburger Drawer Trigger */}
               <button
-                onClick={() => setMobileMenuOpen(true)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMobileMenuOpen(true);
+                }}
                 className="md:hidden p-2 rounded-xl text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-all"
                 aria-label="Open Side Navigation Drawer"
               >

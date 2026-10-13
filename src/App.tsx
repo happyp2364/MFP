@@ -776,7 +776,13 @@ function StorefrontView() {
       {/* 2. Navigation Header */}
       <Navbar
         mobileMenuOpen={mobileMenuOpen}
-        onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+        onToggleMobileMenu={(open?: boolean) => {
+          if (open !== undefined) {
+            setMobileMenuOpen(open);
+          } else {
+            setMobileMenuOpen((prev) => !prev);
+          }
+        }}
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenStoreLocator={() => setStoreLocatorOpen(true)}
         onOpenOrderSheet={() => setOrderSheetOpen(true)}

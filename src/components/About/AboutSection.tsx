@@ -98,39 +98,39 @@ export const AboutSection: React.FC = () => {
   const activeHero = HERO_PERSPECTIVES[heroViewIndex] || HERO_PERSPECTIVES[0];
 
   return (
-    <section id="about" className="py-20 sm:py-28 bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 text-white relative overflow-hidden">
+    <section id="about" className="py-12 sm:py-16 bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 text-white relative overflow-hidden">
       {/* Background Subtle Gradient Blobs */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-            <Footprints className="w-4 h-4 text-amber-400 animate-pulse" />
+        <div className="text-center max-w-3xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
+            <Footprints className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
             <span>Pipar City Heritage • Est. {config.establishmentYear}</span>
           </div>
 
-          <h2 className="font-serif-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h2 className="font-serif-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             About <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent">{config.businessName}</span>
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-300 font-light leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             {config.tagline}
           </p>
         </div>
 
         {/* Live Counters Stats Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
           {config.counters.filter((c) => c.enabled).map((counter) => (
             <div
               key={counter.id}
-              className="bg-neutral-900/80 backdrop-blur-md border border-neutral-800 hover:border-amber-500/40 rounded-2xl p-4 text-center shadow-lg transition-all hover:-translate-y-1 group"
+              className="bg-neutral-900/80 backdrop-blur-md border border-neutral-800 hover:border-amber-500/40 rounded-xl p-3 text-center shadow-lg transition-all hover:-translate-y-0.5 group"
             >
-              <div className="text-xl sm:text-2xl font-black text-amber-400 group-hover:scale-105 transition-transform">
+              <div className="text-lg sm:text-xl font-black text-amber-400 group-hover:scale-105 transition-transform">
                 {counter.prefix}{getCalculatedCounterValue(counter)}{counter.suffix}
               </div>
-              <div className="text-[11px] font-bold text-neutral-300 mt-1 uppercase tracking-wider truncate">
+              <div className="text-[10px] font-bold text-neutral-300 mt-0.5 uppercase tracking-wider truncate">
                 {counter.label}
               </div>
             </div>
@@ -138,12 +138,12 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* Main Grid: Showcase Image & Interactive Story Hub */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Glassmorphism Showcase Card with Interactive Viewpoints */}
-          <div className="lg:col-span-5 relative flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-5 relative flex flex-col space-y-3">
             <div 
               onClick={() => setLightboxImage({ url: activeHero.url, title: activeHero.title, caption: activeHero.subtitle })}
-              className="relative rounded-3xl overflow-hidden border border-amber-500/20 shadow-2xl bg-neutral-900 aspect-[4/5] group cursor-pointer"
+              className="relative rounded-2xl overflow-hidden border border-amber-500/20 shadow-xl bg-neutral-900 aspect-[16/10] sm:aspect-[4/3] group cursor-pointer"
             >
               <img
                 src={activeHero.url || undefined}
@@ -226,9 +226,9 @@ export const AboutSection: React.FC = () => {
           </div>
 
           {/* Right Column: Tabbed Content Container */}
-          <div className="lg:col-span-7 bg-neutral-900/90 backdrop-blur-xl border border-neutral-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+          <div className="lg:col-span-7 bg-neutral-900/90 backdrop-blur-xl border border-neutral-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl">
             {/* Interactive Sub-Navigation Tabs */}
-            <div className="flex overflow-x-auto gap-2 border-b border-neutral-800 pb-4 scrollbar-none">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 border-b border-neutral-800 pb-3">
               {[
                 { id: 'story', label: 'Story & Heritage', icon: BookOpenIcon },
                 { id: 'owners', label: 'Owners & Team', icon: Users },
@@ -242,14 +242,14 @@ export const AboutSection: React.FC = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
                       isActive
                         ? 'bg-amber-500 text-neutral-950 shadow-md'
                         : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    {tab.label}
+                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span className="truncate">{tab.label}</span>
                   </button>
                 );
               })}

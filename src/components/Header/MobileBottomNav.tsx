@@ -78,7 +78,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 
       {/* Menu / Drawer */}
       <button
-        onClick={onOpenMenu}
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenMenu();
+        }}
         className="flex flex-col items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#0B8F63] dark:hover:text-[#0B8F63] transition-colors py-1 px-2 relative min-w-[56px]"
         aria-label="Menu"
       >

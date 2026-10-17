@@ -169,7 +169,7 @@ export function buildDefaultSizeStocks(category: 'men' | 'women' | 'kids', subca
     size: sz,
     isAvailable: true,
     inStock: true,
-    stockQuantity: 10,
+    stockQuantity: 1,
     system: getSizeTypeForSubcategory(category, subcategory) === 'footwear' ? 'UK' : 'Clothing',
   }));
 }

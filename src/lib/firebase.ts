@@ -42,7 +42,7 @@ import { CustomerProfile, MarketingConsent, MarketingSubscriber, MarketingCampai
 import { sanitizeForFirestore } from './tenantUtils';
 
 // Initialize Firebase App
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 // Initialize Firebase Storage
@@ -1076,6 +1076,37 @@ export async function saveOrderInFirestore(order: import('../types').CustomerOrd
       );
     } catch (auditErr) {
       console.warn('[Order Save] Audit log notice:', auditErr);
+    }
+
+    // 7. Trigger Web Push Notifications to all registered Admin Devices if genuinely new order
+    if (!alreadyDeducted) {
+      try {
+        const devicesSnap = await getDocs(collection(db, 'admin_notification_devices'));
+        devicesSnap.forEach(async (devDoc) => {
+          const devData = devDoc.data();
+          if (devData && devData.active && devData.fcmToken) {
+            try {
+              await fetch('/api/notifications/send-push', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  token: devData.fcmToken,
+                  title: `New Order Received — #${order.orderNumber || order.id}`,
+                  body: `Total: ₹${order.totalAmount} | Payment: ${order.paymentMethod}`,
+                  data: {
+                    orderId: order.id,
+                    url: '/admin?tab=orders'
+                  }
+                })
+              });
+            } catch (pushErr) {
+              console.warn('Admin push notification dispatch notice:', pushErr);
+            }
+          }
+        });
+      } catch (pushQueryErr) {
+        console.warn('Admin notification devices query notice:', pushQueryErr);
+      }
     }
 
     return true;

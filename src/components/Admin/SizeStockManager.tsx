@@ -78,7 +78,7 @@ export const SizeStockManager: React.FC<SizeStockManagerProps> = ({
       size: trimmed,
       isAvailable: true,
       inStock: true,
-      stockQuantity: 10,
+      stockQuantity: 1,
       system: 'Custom',
     };
 
@@ -92,7 +92,7 @@ export const SizeStockManager: React.FC<SizeStockManagerProps> = ({
       size: sz,
       isAvailable: true,
       inStock: true,
-      stockQuantity: 10,
+      stockQuantity: 1,
       system: systemName,
     }));
     updateStocks(newStocks);
@@ -103,7 +103,7 @@ export const SizeStockManager: React.FC<SizeStockManagerProps> = ({
     const next = sizeStocks.map((s) => ({
       ...s,
       inStock: true,
-      stockQuantity: s.stockQuantity === 0 ? 10 : s.stockQuantity,
+      stockQuantity: s.stockQuantity === 0 ? 1 : s.stockQuantity,
     }));
     updateStocks(next);
   };

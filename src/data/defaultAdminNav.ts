@@ -113,6 +113,7 @@ export const DEFAULT_ADMIN_NAV_CONFIG: AdminNavConfig = {
       collapsed: false,
       visible: true,
       items: [
+        { id: 'push_notifications', label: 'Push Notifications', iconName: 'Bell', visible: true },
         { id: 'nav_customizer', label: 'Customize Admin Menu', iconName: 'SlidersHorizontal', visible: true, locked: true },
         { id: 'inventory_recovery', label: 'Inventory Recovery Scanner', iconName: 'Database', visible: true },
         { id: 'admin_management', label: 'Multi Admin & RBAC', iconName: 'ShieldCheck', visible: true, locked: true },

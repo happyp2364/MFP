@@ -398,7 +398,7 @@ export function previewBackupRestore(currentProducts: Product[], backupProducts:
     if (p.sizeStocks && p.sizeStocks.length > 0) {
       return p.sizeStocks.reduce((sum, s) => sum + (s.stockQuantity || 0), 0);
     }
-    return p.inStock ? 10 : 0;
+    return p.inStock ? 1 : 0;
   };
 
   backupMap.forEach((backupProd, id) => {

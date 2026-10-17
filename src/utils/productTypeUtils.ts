@@ -42,7 +42,7 @@ export function normalizeProductTemplate(rawTemplate: any): ProductTemplate {
         size: String(st.size || ''),
         isAvailable: st.isAvailable !== false,
         inStock: st.inStock !== false,
-        stockQuantity: Number(st.stockQuantity ?? st.stock ?? 10),
+        stockQuantity: Number(st.stockQuantity ?? st.stock ?? 1),
         price: st.price !== undefined ? Number(st.price) : undefined,
       }))
     : [];
@@ -62,7 +62,7 @@ export function normalizeProductTemplate(rawTemplate: any): ProductTemplate {
         id: String(v.id || Math.random().toString(36).substring(2, 7)),
         color: String(v.color || ''),
         size: String(v.size || ''),
-        stock: Number(v.stock ?? v.stockQuantity ?? 10),
+        stock: Number(v.stock ?? v.stockQuantity ?? 1),
         images: Array.isArray(v.images) ? v.images : (v.image ? [v.image] : []),
         sku: String(v.sku || ''),
       }))

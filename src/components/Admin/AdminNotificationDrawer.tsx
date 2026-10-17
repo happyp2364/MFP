@@ -24,7 +24,8 @@ export const AdminNotificationDrawer: React.FC<AdminNotificationDrawerProps> = (
 
   if (!isOpen) return null;
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const safeNotifications = notifications || [];
+  const unreadCount = safeNotifications.filter((n) => !n.read).length;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
@@ -47,17 +48,17 @@ export const AdminNotificationDrawer: React.FC<AdminNotificationDrawerProps> = (
           </div>
 
           <div className="flex items-center space-x-2">
-            {notifications.length > 0 && (
+            {safeNotifications.length > 0 && (
               <button
                 onClick={clearAllNotifications}
-                className="text-xs text-amber-200/80 hover:text-white underline"
+                className="text-xs text-amber-200/80 hover:text-white underline cursor-pointer"
               >
                 Mark all read
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-1 text-neutral-400 hover:text-white rounded-lg transition-colors"
+              className="p-1 text-neutral-400 hover:text-white rounded-lg transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -66,14 +67,14 @@ export const AdminNotificationDrawer: React.FC<AdminNotificationDrawerProps> = (
 
         {/* Notifications List */}
         <div className="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
-          {notifications.length === 0 ? (
+          {safeNotifications.length === 0 ? (
             <div className="py-16 text-center text-neutral-400 space-y-2">
               <Bell className="w-12 h-12 mx-auto text-neutral-200" />
               <p className="font-semibold text-neutral-700">No Notifications Yet</p>
               <p className="text-[11px]">When customers place & pay for orders, live alerts will appear here with audio chime.</p>
             </div>
           ) : (
-            notifications.map((n) => (
+            safeNotifications.map((n) => (
               <div
                 key={n.id}
                 onClick={() => markNotificationRead(n.id)}
@@ -88,43 +89,22 @@ export const AdminNotificationDrawer: React.FC<AdminNotificationDrawerProps> = (
                 )}
 
                 <div className="flex items-center space-x-2 text-amber-900 font-bold">
-                  <span className="p-1 bg-emerald-100 text-emerald-700 rounded-md">
-                    <CheckCircle2 className="w-4 h-4" />
+                  <Package className="w-4 h-4 text-amber-600" />
+                  <span>Order #{n.orderId}</span>
+                  <span className="ml-auto text-[10px] text-neutral-400">
+                    {new Date(n.timestamp || Date.now()).toLocaleTimeString()}
                   </span>
-                  <span className="text-sm">🔔 New Paid Order</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-neutral-700 text-xs">
-                  <div>
-                    <span className="text-neutral-400 block text-[10px]">Customer:</span>
-                    <strong className="text-neutral-900">{n.customerName}</strong>
-                  </div>
-
-                  <div>
-                    <span className="text-neutral-400 block text-[10px]">Amount Paid:</span>
-                    <strong className="text-emerald-700 font-mono">₹{n.totalAmount.toLocaleString()}</strong>
-                  </div>
-
-                  <div>
-                    <span className="text-neutral-400 block text-[10px]">Products:</span>
-                    <strong className="text-neutral-800">{n.productCount} item(s)</strong>
-                  </div>
-
-                  <div>
-                    <span className="text-neutral-400 block text-[10px]">Order ID:</span>
-                    <strong className="font-mono text-amber-900">{n.orderId}</strong>
-                  </div>
-                </div>
-
-                <div className="flex justify-between items-center pt-2 border-t border-amber-200/60 text-[10px] text-neutral-500">
-                  <span>Payment: <strong className="text-emerald-600">Successful</strong></span>
-                  <span>{new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                <div className="text-neutral-700 space-y-0.5">
+                  <p><span className="font-semibold">Customer:</span> {n.customerName}</p>
+                  <p><span className="font-semibold">Total:</span> ₹{n.totalAmount} ({n.productCount} items)</p>
+                  <p><span className="font-semibold">Status:</span> <span className="text-emerald-700 font-bold">{n.paymentStatus}</span></p>
                 </div>
               </div>
             ))
           )}
         </div>
-
       </div>
     </div>
   );

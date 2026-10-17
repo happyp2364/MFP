@@ -83,6 +83,7 @@ const OpenBoxDeliverySettingsView = lazy(() => import('./OpenBoxDeliverySettings
 const AdminManagementView = lazy(() => import('./AdminManagementView').then(m => ({ default: m.AdminManagementView })));
 const HomepageBuilderTab = lazy(() => import('./HomepageBuilder/HomepageBuilderTab').then(m => ({ default: m.HomepageBuilderTab })));
 const AboutUsSettingsView = lazy(() => import('./AboutUsSettingsView').then(m => ({ default: m.AboutUsSettingsView })));
+const AdminNotificationSettingsView = lazy(() => import('./AdminNotificationSettingsView').then(m => ({ default: m.AdminNotificationSettingsView })));
 const ProductFeedSettingsView = lazy(() => import('./ProductFeedSettingsView').then(m => ({ default: m.ProductFeedSettingsView })));
 const ProductCardDesignerSettingsView = lazy(() => import('./ProductCardDesignerSettingsView').then(m => ({ default: m.ProductCardDesignerSettingsView })));
 const TrendingShoesSettingsView = lazy(() => import('./TrendingShoesSettingsView').then(m => ({ default: m.TrendingShoesSettingsView })));
@@ -112,7 +113,7 @@ interface AdminDashboardModalProps {
   initialTab?: TabType;
 }
 
-type TabType = 'orders' | 'open_box_delivery' | 'marketing' | 'whatsapp_templates' | 'payment_settings' | 'reports' | 'products' | 'categories' | 'reviews' | 'homepage' | 'about_us' | 'top_announcement_bar' | 'instagram' | 'instagram_reels' | 'overview' | 'settings' | 'audit' | 'backups' | 'password' | 'versions' | 'coupons' | 'spin_wheel' | 'engagement_analytics' | 'lucky_box' | 'order_celebration' | 'admin_management' | 'product_feed_settings' | 'product_card_designer' | 'trending_shoes' | 'price_point_699' | 'store_management' | 'seo_local_business' | 'ai_marketing_growth' | 'customer_crm' | 'sound' | 'website_configuration' | 'logo_customization' | 'website_design' | 'visual_builder' | 'nav_customizer' | 'inventory_recovery';
+type TabType = 'orders' | 'open_box_delivery' | 'marketing' | 'whatsapp_templates' | 'payment_settings' | 'reports' | 'products' | 'categories' | 'reviews' | 'homepage' | 'about_us' | 'top_announcement_bar' | 'instagram' | 'instagram_reels' | 'overview' | 'settings' | 'audit' | 'backups' | 'password' | 'versions' | 'coupons' | 'spin_wheel' | 'engagement_analytics' | 'lucky_box' | 'order_celebration' | 'admin_management' | 'product_feed_settings' | 'product_card_designer' | 'trending_shoes' | 'price_point_699' | 'store_management' | 'seo_local_business' | 'ai_marketing_growth' | 'customer_crm' | 'sound' | 'website_configuration' | 'logo_customization' | 'website_design' | 'visual_builder' | 'nav_customizer' | 'inventory_recovery' | 'push_notifications';
 
 export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   isOpen,
@@ -231,6 +232,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       case 'sound': return <Volume2 className="w-4 h-4 text-blue-600 shrink-0" />;
       case 'versions': return <History className="w-4 h-4 text-emerald-600 shrink-0" />;
       case 'password': return <KeyRound className="w-4 h-4 text-emerald-600 shrink-0" />;
+      case 'push_notifications': return <Bell className="w-4 h-4 text-emerald-500 shrink-0" />;
       default: return <Sliders className="w-4 h-4 text-neutral-500 shrink-0" />;
     }
   };
@@ -284,7 +286,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
   const isGoogleUser = auth.currentUser?.providerData.some((p) => p.providerId === 'google.com');
 
-  const unreadNotifCount = notifications.filter((n) => !n.read).length;
+  const unreadNotifCount = (notifications || []).filter((n) => !n.read).length;
 
   // Search & Filters for Products
   const [adminSearch, setAdminSearch] = useState('');
@@ -760,6 +762,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <WebsiteConfigurationView />
               </AdminErrorBoundary>
             )}
+
+            {/* ----------------- TAB: PUSH NOTIFICATIONS ----------------- */}
+            {activeTab === 'push_notifications' && <AdminNotificationSettingsView />}
 
             {/* ----------------- TAB: ORDERS & TRACKING ----------------- */}
             {activeTab === 'orders' && <OrderManagementView />}

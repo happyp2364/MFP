@@ -236,6 +236,10 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    match /admin_notification_devices/{deviceId} {
+      allow read, write: if isAdmin();
+    }
+
     match /admin_users/{adminId} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == adminId);
       allow write: if isAdmin();

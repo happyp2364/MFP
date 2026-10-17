@@ -47,7 +47,19 @@ export function normalizeProductSizeStocks(product: Product, selectedColor?: str
     }];
   }
 
-  // 1. If variants are present, filter/map based on selectedColor and master allowed sizes
+  // 1. CANONICAL SOURCE: Product-level sizeStocks saved by Admin Stock Manager
+  if (product.sizeStocks && product.sizeStocks.length > 0) {
+    const valid = product.sizeStocks.filter(s => s && s.size && s.isAvailable);
+    if (valid.length > 0) {
+      return sortSizeStocks(valid.map(s => ({
+        ...s,
+        size: s.size.trim(),
+        stockQuantity: typeof s.stockQuantity === 'number' ? s.stockQuantity : (s.inStock ? 1 : 0),
+      })));
+    }
+  }
+
+  // 2. If variants are present, filter/map based on selectedColor and master allowed sizes
   if (product.variants && product.variants.length > 0) {
     const targetColor = selectedColor ? selectedColor.trim().toLowerCase() : null;
     const matchingVariants = product.variants.filter((v) => {
@@ -101,14 +113,6 @@ export function normalizeProductSizeStocks(product: Product, selectedColor?: str
     }
   }
 
-  // 2. Product-level sizeStocks
-  if (product.sizeStocks && product.sizeStocks.length > 0) {
-    const valid = product.sizeStocks.filter(s => s && s.size && s.isAvailable);
-    if (valid.length > 0) {
-      return sortSizeStocks(valid.map(s => ({ ...s, size: s.size.trim() })));
-    }
-  }
-
   // 3. Product-level sizes array
   if (product.sizes && product.sizes.length > 0) {
     const validSizes = product.sizes
@@ -121,7 +125,7 @@ export function normalizeProductSizeStocks(product: Product, selectedColor?: str
         size: sz,
         isAvailable: true,
         inStock: product.inStock,
-        stockQuantity: product.inStock ? 10 : 0,
+        stockQuantity: product.inStock ? 1 : 0,
         system: 'Custom',
       }));
       return sortSizeStocks(stocks);

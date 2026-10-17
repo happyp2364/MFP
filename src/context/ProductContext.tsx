@@ -18,7 +18,7 @@ const getProductTotalStock = (p: Product | null | undefined): number => {
   if (p.variants && p.variants.length > 0) {
     return p.variants.reduce((sum, v) => sum + (typeof v.stock === 'number' ? v.stock : 0), 0);
   }
-  return p.inStock ? 10 : 0;
+  return p.inStock ? 1 : 0;
 };
 const scheduleAutomaticBackup = (currentProducts: Product[]) => {
   if (backupTimer) clearTimeout(backupTimer);

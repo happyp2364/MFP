@@ -8,11 +8,11 @@ import crypto from "crypto";
 import sharp from "sharp";
 import cloudinaryUploadHandler from "./api/cloudinary-upload";
 let admin: any = null;
-try {
-  admin = require("firebase-admin");
-} catch (e) {
-  console.warn("firebase-admin not found:", e);
-}
+import("firebase-admin").then((mod) => {
+  admin = mod.default || mod;
+}).catch((e) => {
+  console.warn("firebase-admin not loaded:", e);
+});
 
 // Server in-memory transaction log
 interface ServerTransactionRecord {
